@@ -10,7 +10,7 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck -x scripts/*.sh exams/*/*.sh
   exam:
     # An unsolved exam must fail, and the reference solutions must score 100%.
@@ -20,7 +20,7 @@ jobs:
       matrix:
         exam: [exam-1, exam-2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - if: matrix.exam == 'exam-2'
         run: |
           go install sigs.k8s.io/bom/cmd/bom@latest
