@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x scripts/*.sh exams/*/*.sh
+  exam:
+    # An unsolved exam must fail, and the reference solutions must score 100%.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        exam: [exam-1, exam-2]
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.exam == 'exam-2'
+        run: |
+          go install sigs.k8s.io/bom/cmd/bom@latest
+          echo "$(go env GOPATH)/bin" >>"$GITHUB_PATH"
+      - run: bash scripts/cluster.sh up
+      - run: bash exams/${{ matrix.exam }}/setup.sh
+      - name: Unsolved exam fails
+        run: |
+          if bash exams/${{ matrix.exam }}/score.sh; then exit 1; fi
+      - run: bash exams/${{ matrix.exam }}/solve.sh
+      - name: Solved exam scores 100%
+        run: |
+          bash exams/${{ matrix.exam }}/score.sh
+          test "$(cat work/${{ matrix.exam }}/score)" = 100
+      - if: failure()
+        run: |
+          kubectl get pods -A -o wide || true
+          kubectl get events -A --sort-by=.lastTimestamp | tail -40 || true
+          docker exec cks-prep-control-plane sh -c 'tail -n 40 /var/log/pods/kube-system_kube-apiserver*/*/*.log' || true
