@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sender
+  namespace: mailer
+spec:
+  selector:
+    matchLabels:
+      app: sender
+  template:
+    metadata:
+      labels:
+        app: sender
+    spec:
+      containers:
+        - name: sender
+          image: registry.k8s.io/e2e-test-images/agnhost:2.53
+          args: [pause]
+          volumeMounts:
+            - name: smtp
+              mountPath: /etc/smtp
+              readOnly: true
+      volumes:
+        - name: smtp
+          secret:
+            secretName: smtp

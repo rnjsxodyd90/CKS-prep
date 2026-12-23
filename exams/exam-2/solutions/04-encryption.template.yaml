@@ -1,0 +1,12 @@
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources: [secrets]
+    providers:
+      # The first provider encrypts new data.
+      - secretbox:
+          keys:
+            - name: key1
+              secret: REPLACE_WITH_32_RANDOM_BYTES_IN_BASE64
+      # Reads Secrets that are not encrypted yet.
+      - identity: {}
