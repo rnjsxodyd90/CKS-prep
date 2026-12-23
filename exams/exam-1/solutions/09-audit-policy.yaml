@@ -1,0 +1,16 @@
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: [RequestReceived]
+rules:
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: [secrets, configmaps]
+  - level: RequestResponse
+    verbs: [create, delete]
+    namespaces: [billing]
+    resources:
+      - group: ""
+        resources: [pods]
+  # The first match wins, so the catch-all is last.
+  - level: None
