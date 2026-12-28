@@ -48,6 +48,20 @@ CI runs both exams on a new cluster: the unsolved exam has to fail, and the solu
 - [Speed guide](notes/speed-guide.md): what to generate, what to copy, what to know by heart, and Vim.
 - [Cheat sheet](notes/cheat-sheet.md): commands and YAML per domain. It also covers what the practice exams leave out: AppArmor, gVisor, Falco, ImagePolicyWebhook, Istio, Cilium and cluster upgrades.
 
+## The book
+
+I also wrote [Break and Fix](https://leanpub.com/breakandfix), a paid workbook with 32 other labs. Each lab starts with a broken cluster, and a script checks your fix.
+
+Two of the labs are free to run:
+
+```bash
+curl -LO https://github.com/rnjsxodyd90/CKS-prep/raw/main/break-and-fix-sample.sh
+bash break-and-fix-sample.sh
+cd break-and-fix-sample
+bash lab.sh up
+bash lab.sh start 6
+```
+
 ## Other practice
 
 - [killer.sh](https://killer.sh/cks): two simulator sessions come with the exam registration.
@@ -56,4 +70,4 @@ CI runs both exams on a new cluster: the unsolved exam has to fail, and the solu
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except `break-and-fix-sample.sh`. You may use and share that file unchanged.
